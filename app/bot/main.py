@@ -12,21 +12,26 @@ from app.bot.handlers.barber import router as barber_router
 from app.bot.handlers.admin import router as admin_router
 
 
-logging.basicConfig(level=logging.INFO)
-
-bot = Bot(token=settings.BOT_TOKEN)
-storage = RedisStorage.from_url(settings.redis_fsm_url)
-dp = Dispatcher(storage=storage)
-
-dp.include_router(start_router)
-dp.include_router(booking_router)
-dp.include_router(barber_router)
-dp.include_router(admin_router)
-
-
 async def main():
-    print("🚀 Telegram-бот BarberBOT успешно запущен в режиме Polling!")
-    await dp.start_polling(bot)
+    logging.basicConfig(level=logging.INFO)
+
+    bot = Bot(token=settings.BOT_TOKEN)
+    storage = RedisStorage.from_url(settings.redis_fsm_url)
+    dp = Dispatcher(storage=storage)
+
+    dp.include_router(start_router)
+    dp.include_router(booking_router)
+    dp.include_router(barber_router)
+    dp.include_router(admin_router)
+
+    try:
+        print("🚀 Telegram-бот BarberBOT успешно запущен в режиме Polling!")
+        await bot.delete_webhook(drop_pending_updates=True)
+        await dp.start_polling(bot)
+    
+    finally:
+        await api_client._close()
+        await bot.session.close()
 
 
 if __name__ == "__main__":

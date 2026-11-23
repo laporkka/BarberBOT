@@ -55,6 +55,23 @@ async def update_day_time(
     time_in: ScheduleUpdateTime,
     db: AsyncSession = Depends(get_db)
 ):
+    curr_schedule = await ScheduleRepository(db).get_schedule_by_day(working_day)
+
+    if not curr_schedule:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, 
+            detail="Schedule not found"
+        )
+
+    final_start = time_in.start_at if time_in.start_at is not None else curr_schedule.start_at
+    final_end = time_in.end_at if time_in.end_at is not None else curr_schedule.end_at
+
+    if final_start >= final_end:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Start time must be earlier than end time"
+        )
+
     schedule_update = await ScheduleRepository(db).update_day_time(working_day, time_in)
     
     if not schedule_update:

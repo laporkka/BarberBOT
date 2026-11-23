@@ -7,30 +7,38 @@ from app.core.config import settings
 
 class ApiClient:
     def __init__(self):
-        self.base_url = "http://api:8000"
+        self.client = httpx.AsyncClient(base_url=settings.API_BASE_URL, timeout=10.0)
 
 
     async def _send_request(
         self,
         method: str, 
-        path: str,
-        **kwargs
+        endpoint: str,
+        params: dict[str, Any] | None = None,
+        json: dict[str, Any] | None = None
     ) -> Any:
-        url = f"{self.base_url}{path}"
+    
+        try:
+            response = await self.client.request(
+                method=method,
+                url=endpoint,
+                json=json,
+                params=params,
+            )
 
-        async with httpx.AsyncClient() as client:
-            try:
-                response = await client.request(method, url, **kwargs)
+            response.raise_for_status()
+            return response.json()
+            
+        except httpx.HTTPStatusError as e:
+            print(f"❌ API Error {e.response.status_code} on {endpoint}: {e.response.text}")
+            return None
+        except httpx.RequestError as e:
+            print(f"❌ Connection Error on {endpoint}: {e}")
+            return None
 
-                response.raise_for_status()
-                return response.json()
-                
-            except httpx.HTTPStatusError as e:
-                print(f"❌ Ошибка API ({url}): {e.response.status_code} - {e.response.text}")
-                return None
-            except httpx.RequestError as e:
-                print(f"❌ Ошибка сети при запросе к API ({url}): {e}")
-                return None
+
+    async def _close(self):
+        await self.client.aclose()
 
 
     async def get_active_barbers(self) -> List[Dict[str, Any]]:
@@ -41,6 +49,11 @@ class ApiClient:
     async def get_all_barbers(self) -> List[Dict[str, Any]]:
         response = await self._send_request("GET", "/barber/get/all")
         return response or []
+    
+
+    async def get_barber_by_id(self, barber_id: int) -> Dict[str, Any] | None:
+        response = await self._send_request("GET", f"/barber/get/by_id/{barber_id}")
+        return response
     
 
     async def get_barber_by_tg_id(self, tg_id: int) -> Dict[str, Any] | None:

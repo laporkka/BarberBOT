@@ -36,7 +36,7 @@ async def cmd_start(message: Message, state: FSMContext):
 
         return
 
-    """""
+    
     barber = await api_client.get_barber_by_tg_id(user_tg_id)
 
     if barber:
@@ -54,7 +54,7 @@ async def cmd_start(message: Message, state: FSMContext):
         )
 
         return 
-    """
+    
     builder = InlineKeyboardBuilder()
     builder.button(text="📅 Записаться на стрижку", callback_data="start_booking")
     builder.button(text="📋 Мои записи", callback_data="my_appointments")

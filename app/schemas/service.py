@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field, ConfigDict, field_validator
 
 
 class ServiceCreate(BaseModel):
@@ -6,6 +6,15 @@ class ServiceCreate(BaseModel):
     price: int = Field(..., gt=0)
     duration_min: int = Field(..., gt=0)
     is_active: bool = Field(True)
+
+    @field_validator("duration_min")
+    @classmethod
+    def check_multiple_of_30(cls, v: int) -> int:
+        if v % 30 != 0:
+            raise ValueError("Duration must be a multiple of 30 minutes")
+
+        return v
+    
 
 class ServiceResponse(BaseModel):
     id: int

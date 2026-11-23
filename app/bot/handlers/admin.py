@@ -243,15 +243,17 @@ async def add_service_price(message: types.Message, state: FSMContext):
 async def add_service_duration(message: types.Message, state: FSMContext):
     duration_text = message.text.strip()
     
-    if not duration_text.isdigit():
-        await message.answer("❌ Введите длительность числом минут:")
+    if not message.text.isdigit() or int(message.text) <= 0 or int(message.text) % 30 != 0:
+        await message.answer("❌ Длительность должна быть кратна 30 минутам (например: 30, 60, 90):")
         return
     
     user_data = await state.get_data()
     title = user_data.get("new_service_title")
     price_cents = user_data.get("new_service_price_cents")
     duration_min = int(duration_text)
+
     result = await api_client.create_service(title=title, price=price_cents, duration_min=duration_min)
+    
     await state.clear()
     
     if result:
@@ -277,10 +279,14 @@ def parse_time_str(time_str: str) -> time | None:
         parts = time_str.strip().split(":")
         if len(parts) != 2:
             return None
+        
         hour, minute = int(parts[0]), int(parts[1])
+        
         if minute not in (0, 30) or not (0 <= hour <= 23):
             return None
+        
         return time(hour, minute)
+    
     except ValueError:
         return None
 

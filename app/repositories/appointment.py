@@ -1,10 +1,10 @@
 from sqlalchemy import select, cast, Date
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Sequence
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone, time
 
 from app.schemas.appointment import AppointmentCreate
-from app.models.appointments import Appointment
+from app.models.appointments import Appointment, AppointmentStatus
 
 
 class AppointmentRepository:
@@ -13,6 +13,19 @@ class AppointmentRepository:
 
     async def create_appointment(self, appointment_in: AppointmentCreate, duration_min: int) -> Appointment:
         end_at = appointment_in.start_at + timedelta(minutes=duration_min)
+
+        overlap_query = select(Appointment).filter(
+            Appointment.barber_id == appointment_in.barber_id,
+            Appointment.status != AppointmentStatus.CANCELLED,
+            Appointment.start_at < end_at,
+            Appointment.end_at > appointment_in.start_at
+        ).with_for_update()
+
+        result = await self.db.execute(overlap_query)
+        existing_appointment = result.scalars().first()
+
+        if existing_appointment:
+            return None
 
         new_appointment = Appointment(
             **appointment_in.model_dump(),
@@ -39,10 +52,16 @@ class AppointmentRepository:
         return appointments
 
     async def get_by_barber_and_date(self, barber_id: int, date: datetime.date) -> Sequence[Appointment]:
+        salon_tz = timezone(timedelta(hours=3))
+
+        day_start = datetime.combine(date, time.min, tzinfo=salon_tz)
+        day_end = day_start + timedelta(days=1)
+        
         query = (
             select(Appointment)
             .filter(Appointment.barber_id == barber_id)
-            .filter(cast(Appointment.start_at, Date) == date)
+            .filter(Appointment.start_at >= day_start)
+            .filter(Appointment.start_at < day_end)
             .order_by(Appointment.start_at.asc())       
         )
 
@@ -52,9 +71,15 @@ class AppointmentRepository:
         return appointments
 
     async def get_all_by_date(self, date: datetime.date) -> Sequence[Appointment]:
+        salon_tz = timezone(timedelta(hours=3))
+        
+        day_start = datetime.combine(date, time.min, tzinfo=salon_tz)
+        day_end = day_start + timedelta(days=1)
+            
         query = (
             select(Appointment)
-            .filter(cast(Appointment.start_at, Date) == date)
+            .filter(Appointment.start_at >= day_start)
+            .filter(Appointment.start_at < day_end)
             .order_by(Appointment.start_at.asc())
         )
 

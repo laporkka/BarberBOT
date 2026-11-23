@@ -13,6 +13,7 @@ class Settings(BaseSettings):
 
     BOT_TOKEN: str
     ADMIN_IDS: list[str]
+    API_BASE_URL: str = "http://api:8000"
 
     @property
     def postgres_url(self) -> str:

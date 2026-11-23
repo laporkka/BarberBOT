@@ -19,6 +19,7 @@ class ScheduleService:
         
         work_start_min = day_schedule.start_at.hour * 60 + day_schedule.start_at.minute
         work_end_min = day_schedule.end_at.hour * 60 + day_schedule.end_at.minute
+        total_slots = (work_end_min - work_start_min) // 30
 
         bit_map = 0
 
@@ -30,9 +31,9 @@ class ScheduleService:
             local_end = app.end_at.astimezone(timezone(timedelta(hours=3)))
 
             start_idx = (local_start.hour * 60 + local_start.minute - work_start_min) // 30 
-            end_idx = (local_end.hour * 60 + local_end.minute - work_start_min) // 30 
+            end_idx = (local_end.hour * 60 + local_end.minute - work_start_min + 29) // 30 
             
-            for idx in range(start_idx, end_idx):
+            for idx in range(max(0, start_idx), min(total_slots, end_idx)):
                 bit_map |= (1 << idx)
 
         available_slots = []

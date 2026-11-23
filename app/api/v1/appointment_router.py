@@ -27,6 +27,13 @@ async def create_record(
         )
 
     new_appointment = await AppointmentRepository(db).create_appointment(appointment_in, service.duration_min)
+    
+    if not new_appointment:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Slot already taken"
+        )
+
     return new_appointment
 
 
