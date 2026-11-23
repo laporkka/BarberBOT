@@ -310,18 +310,32 @@ async def view_my_appointments(callback: types.CallbackQuery, state: FSMContext)
         "pending": "🟢 Запись подтверждена",
         "confirmed": "🟢 Подтверждена",
         "cancelled": "❌ Отменена",
-        "completed": "✨ Завершена"
+        "no_show": "✨ Завершена"
     }
 
     text = "<b>📋 ТВОИ ЗАПИСИ:</b>\n\n"
-    has_active_bookings = False
+    active_bookings = []
 
-    for idx, app in enumerate(appointments, 1):
+    for app in appointments:
         if app["status"] == "cancelled":
             continue
-            
-        has_active_bookings = True
+
+        active_bookings.append(app)
+
+    if not active_bookings:
+        text = "📋 У тебя нет активных записей на ближайшее время."
+
+        builder = InlineKeyboardBuilder()
+        builder.button(text="⬅️ В главное меню", callback_data="back_to_main_menu")
+        builder.adjust(1)
     
+        await callback.message.edit_text(
+            text=text,
+            reply_markup=builder.as_markup(),
+            parse_mode="HTML"
+        )
+
+    for idx, app in enumerate(active_bookings, 1):
         start_at_dt = datetime.fromisoformat(app["start_at"]).astimezone(timezone(timedelta(hours=3)))
         date_str = start_at_dt.strftime("%d.%m.%Y")
         time_str = start_at_dt.strftime("%H:%M")
@@ -334,9 +348,6 @@ async def view_my_appointments(callback: types.CallbackQuery, state: FSMContext)
             f"   🆔 <b>Номер брони:</b> #{app['id']}\n"
             f"   📊 <b>Статус:</b> {ru_status}\n\n"
         )
-
-    if not has_active_bookings:
-        text = "📋 У тебя нет активных записей на ближайшее время."
 
     builder = InlineKeyboardBuilder()
     builder.button(text="⬅️ В главное меню", callback_data="back_to_main_menu")

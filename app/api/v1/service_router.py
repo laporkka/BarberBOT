@@ -69,7 +69,7 @@ async def get_all_services(
 @router.patch("/{service_id}/update-price", response_model=ServiceResponse, status_code=status.HTTP_200_OK)
 async def update_service_price_by_id(
     service_id: int,
-    new_price: int = Body(..., embed=True),
+    new_price: int = Body(..., embed=True, gt=0),
     db: AsyncSession = Depends(get_db)
 ):
     service = await ServiceRepository(db).update_service_price(service_id, new_price)

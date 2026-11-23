@@ -11,6 +11,12 @@ class ScheduleService:
 
 
     async def get_available_time(self, duration_min: int, barber_id: int, target_data: date):
+        salon_now = datetime.now(timezone(timedelta(hours=3)))
+        curr_date = salon_now.date()
+
+        if target_data < curr_date:
+            return [] 
+        
         booked_dates = await self.appointment_repo.get_by_barber_and_date(barber_id, target_data)
         day_schedule = await self.schedule_repo.get_schedule_by_day(target_data.weekday())
 
@@ -38,10 +44,7 @@ class ScheduleService:
 
         available_slots = []
         slots_needed = duration_min // 30 
-        total_slots = (work_end_min - work_start_min) // 30
-
-        salon_now = datetime.now(timezone(timedelta(hours=3)))
-        curr_date = salon_now.date()
+        
         curr_time = salon_now.time()
         is_today = (curr_date == target_data)
 

@@ -10,7 +10,7 @@ from app.bot.fsm import BarberState
 router = Router()
 
 
-async def show_barber_schedule(callback: types.CallbackQuery, target_date: datetime.date, title_text: str):
+async def show_barber_schedule(callback: types.CallbackQuery, target_date: date, title_text: str):
     await callback.answer()
     
     barber_tg_id = str(callback.from_user.id)

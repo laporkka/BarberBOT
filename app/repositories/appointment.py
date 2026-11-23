@@ -1,7 +1,7 @@
 from sqlalchemy import select, cast, Date
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Sequence
-from datetime import datetime, timedelta, timezone, time
+from datetime import datetime, timedelta, timezone, time, date
 
 from app.schemas.appointment import AppointmentCreate
 from app.models.appointments import Appointment, AppointmentStatus
@@ -11,7 +11,7 @@ class AppointmentRepository:
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def create_appointment(self, appointment_in: AppointmentCreate, duration_min: int) -> Appointment:
+    async def create_appointment(self, appointment_in: AppointmentCreate, duration_min: int) -> Appointment | None:
         end_at = appointment_in.start_at + timedelta(minutes=duration_min)
 
         overlap_query = select(Appointment).filter(
@@ -51,7 +51,7 @@ class AppointmentRepository:
 
         return appointments
 
-    async def get_by_barber_and_date(self, barber_id: int, date: datetime.date) -> Sequence[Appointment]:
+    async def get_by_barber_and_date(self, barber_id: int, date: date) -> Sequence[Appointment]:
         salon_tz = timezone(timedelta(hours=3))
 
         day_start = datetime.combine(date, time.min, tzinfo=salon_tz)
@@ -70,7 +70,7 @@ class AppointmentRepository:
 
         return appointments
 
-    async def get_all_by_date(self, date: datetime.date) -> Sequence[Appointment]:
+    async def get_all_by_date(self, date: date) -> Sequence[Appointment]:
         salon_tz = timezone(timedelta(hours=3))
         
         day_start = datetime.combine(date, time.min, tzinfo=salon_tz)

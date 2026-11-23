@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, model_validator
 from datetime import time
 
 
@@ -19,3 +19,9 @@ class ScheduleUpdateTime(BaseModel):
 class ScheduleBulkUpdate(BaseModel):
     start_at: time
     end_at: time
+
+    @model_validator(mode="after")
+    def check_range(self):
+        if self.start_at >= self.end_at:
+            raise ValueError("Start time must be earlier than end time")
+        return self

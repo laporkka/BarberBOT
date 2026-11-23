@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from datetime import datetime, date
+from datetime import date
 
 from app.schemas.appointment import AppointmentCreate, AppointmentResponse
 from app.core.database import get_db
