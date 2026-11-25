@@ -7,7 +7,7 @@ ENV UV_PROJECT_ENVIRONMENT=/usr/local
 
 COPY pyproject.toml uv.lock ./
 
-RUN uv sync --no-install-project --no-dev
+RUN uv sync --frozen --no-install-project --no-dev
 
 FROM python:3.12-slim 
 

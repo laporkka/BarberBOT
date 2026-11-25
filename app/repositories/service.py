@@ -26,6 +26,13 @@ class ServiceRepository:
 
         return services
 
+    async def get_all_active_services(self) -> Sequence[Service]:
+         query = select(Service).filter(Service.is_active == True)
+         result = await self.db.execute(query)
+         services = result.scalars().all()
+
+         return services  
+
     async def get_service_by_id(self, service_id: int) -> Service | None:
             query = select(Service).filter(Service.id == service_id)
             result = await self.db.execute(query)

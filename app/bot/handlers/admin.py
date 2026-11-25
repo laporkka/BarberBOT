@@ -110,6 +110,7 @@ async def adm_edit_barber_name_start(callback: types.CallbackQuery, state: FSMCo
 @router.callback_query(F.data == "add_barber_start")
 async def add_barber_start(callback: types.CallbackQuery, state: FSMContext):
     await callback.answer()
+    await state.clear()
     await state.set_state(AdminState.get_barber_name)
     await callback.message.answer("✏️ Введите имя нового мастера:")
 
@@ -307,6 +308,10 @@ async def schedule_management(callback: types.CallbackQuery):
 async def show_day_card(target: types.CallbackQuery | types.Message, day_idx: int):
     sch = await api_client.get_schedule_by_day(day_idx)
     day_name = DAYS_MAP[day_idx]
+
+    if not sch: 
+        await target.answer("⚠️ Не удалось получить расписание.")
+        return
     
     if sch["is_working_day"]:
         status_text = "🟢 Рабочий день"

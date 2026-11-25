@@ -39,7 +39,7 @@ async def cmd_start(message: Message, state: FSMContext):
     
     barber = await api_client.get_barber_by_tg_id(user_tg_id)
 
-    if barber:
+    if barber and barber.get("is_active"):
         builder = InlineKeyboardBuilder()
         builder.button(text="📅 Мой день (Сегодня)", callback_data="barber_today")
         builder.button(text="📆 Расписание на завтра", callback_data="barber_tomorrow")

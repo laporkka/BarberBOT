@@ -36,7 +36,7 @@ async def barber_selected(callback: types.CallbackQuery, state: FSMContext):
 
     barber_id = int(callback.data.split("_")[1])
 
-    services = await api_client.get_all_services()
+    services = await api_client.get_all_active_services()
 
     await state.update_data(barber_id=barber_id)
     await state.set_state(BookingState.choose_service)
@@ -58,8 +58,8 @@ async def service_selected(callback: types.CallbackQuery, state: FSMContext):
     service_id = int(callback.data.split("_")[1])
     service = await api_client.get_service_by_id(service_id)
 
-    if not service:
-        await callback.message.answer("⚠️ Ошибка: Выбранная услуга не найдена в системе.")
+    if not service or not service.get("is_active"):
+        await callback.message.answer("⚠️ Ошибка: Выбранная услуга не найдена в системе или недоступна, выберите другую.")
         return
     
     duration_min = service["duration_min"]
@@ -166,6 +166,8 @@ async def finalize_booking(message: Message, state: FSMContext, customer_phone: 
             "Пожалуйста, попробуйте начать заново с помощью команды /start.",
             reply_markup=ReplyKeyboardRemove()
         )
+        await state.clear()
+
         return
 
     try:
@@ -244,7 +246,7 @@ async def back_to_services(callback: types.CallbackQuery, state: FSMContext):
     
     await state.set_state(BookingState.choose_service)
     
-    services = await api_client.get_all_services()
+    services = await api_client.get_all_active_services()
     markup = client_keyboards.get_services_keyboards(services)
     
     await callback.message.edit_text(
@@ -335,6 +337,8 @@ async def view_my_appointments(callback: types.CallbackQuery, state: FSMContext)
             parse_mode="HTML"
         )
 
+        return
+    
     for idx, app in enumerate(active_bookings, 1):
         start_at_dt = datetime.fromisoformat(app["start_at"]).astimezone(timezone(timedelta(hours=3)))
         date_str = start_at_dt.strftime("%d.%m.%Y")
@@ -364,7 +368,7 @@ async def view_my_appointments(callback: types.CallbackQuery, state: FSMContext)
 async def view_service_list(callback: types.CallbackQuery, state: FSMContext):
     await callback.answer()
 
-    services = await api_client.get_all_services()
+    services = await api_client.get_all_active_services()
 
     if not services:
         await callback.message.answer("📋 Прайс-лист сейчас пуст. Мы скоро добавим услуги!")

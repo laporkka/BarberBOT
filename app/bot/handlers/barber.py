@@ -15,14 +15,9 @@ async def show_barber_schedule(callback: types.CallbackQuery, target_date: date,
     
     barber_tg_id = str(callback.from_user.id)
     
-    params = {
-        "barber_tg_id": barber_tg_id,
-        "target_data": target_date.strftime("%Y-%m-%d")
-    }
-
     barber = await api_client.get_barber_by_tg_id(barber_tg_id)
 
-    if not barber:
+    if not barber or not barber.get("is_active"):
         builder = InlineKeyboardBuilder()
         builder.button(text="📅 Записаться на стрижку", callback_data="start_booking")
         builder.button(text="📋 Мои записи", callback_data="my_appointments")
@@ -198,11 +193,11 @@ async def barber_block_time_selected(callback: types.CallbackQuery, state: FSMCo
     barber_id = user_data.get("barber_id")
     selected_date = user_data.get("selected_date")
 
-    services = await api_client.get_all_services()
-    slot_service = next((s for s in services if s["duration_min"] == 30), services[0] if services else None)
+    services = await api_client.get_all_active_services()
+    slot_service = next((s for s in services if s["duration_min"] == 30), None)
 
     if not slot_service:
-        await callback.message.edit_text("❌ Ошибка: В базе нет ни одной услуги для создания слота.")
+        await callback.message.edit_text("❌ Ошибка: В прайс-листе нет ни одной активной услуги длительностью 30 минут, необходимой для создания слота. Обратитесь к управляющему.")
         await state.clear()
         return
 

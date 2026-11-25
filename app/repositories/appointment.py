@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone, time, date
 
 from app.schemas.appointment import AppointmentCreate
 from app.models.appointments import Appointment, AppointmentStatus
-
+from app.models.barbers import Barber
 
 class AppointmentRepository:
     def __init__(self, db: AsyncSession):
@@ -14,12 +14,19 @@ class AppointmentRepository:
     async def create_appointment(self, appointment_in: AppointmentCreate, duration_min: int) -> Appointment | None:
         end_at = appointment_in.start_at + timedelta(minutes=duration_min)
 
+        lock_query = select(Barber).filter(Barber.id == appointment_in.barber_id,).with_for_update()
+        locked = await self.db.execute(lock_query)
+        locked_barber = locked.scalar_one_or_none()
+
+        if not locked_barber:
+            return None
+        
         overlap_query = select(Appointment).filter(
             Appointment.barber_id == appointment_in.barber_id,
             Appointment.status != AppointmentStatus.CANCELLED,
             Appointment.start_at < end_at,
             Appointment.end_at > appointment_in.start_at
-        ).with_for_update()
+        )
 
         result = await self.db.execute(overlap_query)
         existing_appointment = result.scalars().first()

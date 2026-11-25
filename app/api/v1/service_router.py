@@ -66,6 +66,14 @@ async def get_all_services(
     return response
 
 
+@router.get("/get/all_active", response_model=list[ServiceResponse], status_code=status.HTTP_200_OK)
+async def get_all_active_services(
+    db: AsyncSession = Depends(get_db)
+):
+    response = await ServiceRepository(db).get_all_active_services()
+    return response
+
+
 @router.patch("/{service_id}/update-price", response_model=ServiceResponse, status_code=status.HTTP_200_OK)
 async def update_service_price_by_id(
     service_id: int,

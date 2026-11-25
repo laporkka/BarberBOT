@@ -99,6 +99,11 @@ class ApiClient:
         return response or []
 
 
+    async def get_all_active_services(self) -> List[Dict[str, Any]]:
+        response = await self._send_request("GET", "/service/get/all_active")
+        return response or []
+
+
     async def update_service_price_by_id(self, service_id: int, new_price) -> Dict[str, Any] | None:
         json_data = {"new_price": new_price}
 

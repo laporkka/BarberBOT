@@ -6,7 +6,7 @@ from enum import Enum
 from app.core.database import Base
  
 
-class AppointmentStatus(Enum):
+class AppointmentStatus(str, Enum):
     PENDING = "pending"
     CONFIRMED = "confirmed"
     CANCELLED = "cancelled"

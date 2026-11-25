@@ -7,6 +7,7 @@ from app.core.database import get_db
 from app.repositories.appointment import AppointmentRepository
 from app.repositories.service import ServiceRepository
 from app.repositories.schedule import ScheduleRepository
+from app.repositories.barber import BarberRepository
 from app.services.schedule import ScheduleService
 
 
@@ -20,10 +21,18 @@ async def create_record(
 ):
     service = await ServiceRepository(db).get_service_by_id(appointment_in.service_id)
 
-    if not service:
+    if not service or not service.is_active:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Service not found"
+        )
+
+    barber = await BarberRepository(db).get_barber_by_id(appointment_in.barber_id)
+
+    if not barber or not barber.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Barber not found"
         )
 
     new_appointment = await AppointmentRepository(db).create_appointment(appointment_in, service.duration_min)
