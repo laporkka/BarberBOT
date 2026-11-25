@@ -100,7 +100,7 @@ DATABASE_URL=postgresql+asyncpg://postgres:your_secure_password@postgres:5432/ba
 
 # Telegram Bot
 BOT_TOKEN=1234567890:ABCdefGhIJKlmNoPQRsTUVwxyZ
-ADMIN_IDS=["5288382067"]
+ADMIN_IDS=["5290382067"]
 ```
 
 ### 2. Сборка и запуск контейнеров
