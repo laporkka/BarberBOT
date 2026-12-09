@@ -25,12 +25,12 @@ async def main():
     dp.include_router(admin_router)
 
     try:
-        print("🚀 Telegram-бот BarberBOT успешно запущен в режиме Polling!")
+        logging.info("🚀 Telegram-бот BarberBOT успешно запущен в режиме Polling!")
         await bot.delete_webhook(drop_pending_updates=True)
         await dp.start_polling(bot)
     
     finally:
-        await api_client._close()
+        await api_client.close()
         await bot.session.close()
 
 

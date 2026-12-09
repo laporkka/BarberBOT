@@ -1,5 +1,4 @@
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.barber_router import router as barber_router
 from app.api.v1.service_router import router as service_router

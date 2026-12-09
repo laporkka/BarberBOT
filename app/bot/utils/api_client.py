@@ -1,3 +1,5 @@
+import logging
+
 import httpx
 from typing import List, Dict, Any
 from datetime import datetime, date, time
@@ -30,14 +32,14 @@ class ApiClient:
             return response.json()
             
         except httpx.HTTPStatusError as e:
-            print(f"❌ API Error {e.response.status_code} on {endpoint}: {e.response.text}")
+            logging.error(f"❌ API Error {e.response.status_code} on {endpoint}: {e.response.text}")
             return None
         except httpx.RequestError as e:
-            print(f"❌ Connection Error on {endpoint}: {e}")
+            logging.error(f"❌ Connection Error on {endpoint}: {e}")
             return None
 
 
-    async def _close(self):
+    async def close(self):
         await self.client.aclose()
 
 
@@ -56,7 +58,7 @@ class ApiClient:
         return response
     
 
-    async def get_barber_by_tg_id(self, tg_id: int) -> Dict[str, Any] | None:
+    async def get_barber_by_tg_id(self, tg_id: str) -> Dict[str, Any] | None:
         response = await self._send_request("GET", f"/barber/get/by_tg_id/{tg_id}")
         return response
 
@@ -64,7 +66,7 @@ class ApiClient:
     async def create_barber(
         self, 
         name: str, 
-        tg_id: int, 
+        tg_id: str, 
         is_active: bool
     ) -> Dict[str, Any]:
         json_data = {

@@ -4,7 +4,6 @@ from aiogram.fsm.context import FSMContext
 from aiogram.types import Message
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
-from app.bot.fsm import BookingState
 from app.core.config import settings
 from app.bot.utils.api_client import api_client
 

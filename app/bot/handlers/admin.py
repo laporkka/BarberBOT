@@ -6,7 +6,6 @@ from datetime import datetime, timezone, time, timedelta
 from app.bot.fsm import AdminState
 from app.bot.utils.api_client import api_client
 from app.bot.keycads.admin import admin_keyboards
-from app.core.config import settings
 
 
 router = Router()
