@@ -293,7 +293,7 @@ async def cancel_booking(callback: types.CallbackQuery, state: FSMContext):
 async def view_my_appointments(callback: types.CallbackQuery, state: FSMContext):
     await callback.answer()
 
-    customer_tg_id = callback.from_user.id
+    customer_tg_id = str(callback.from_user.id)
 
     appointments = await api_client.get_appointments_by_tg_id(customer_tg_id)
 

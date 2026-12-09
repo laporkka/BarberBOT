@@ -26,6 +26,19 @@ services:
       timeout: 5s
       retries: 5
     
+  migrate:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    container_name: bb_migrate
+    command: alembic upgrade head
+    env_file:
+      - .env 
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
   api:
     build: 
       context: .
@@ -35,11 +48,18 @@ services:
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000
     env_file:
       - .env
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy  
+      migrate:
+        condition: service_completed_successfully
         
   bot:
     build: 

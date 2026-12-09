@@ -12,15 +12,6 @@ app = FastAPI(
     version="0.1.0"
 )
 
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],          
-    allow_methods=["*"],          
-    allow_headers=["*"], 
-)
-
-
 app.include_router(barber_router)
 app.include_router(service_router)
 app.include_router(appointment_router)
