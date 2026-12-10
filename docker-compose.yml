@@ -7,16 +7,34 @@ services:
       - .env
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    command:
+      - "postgres"
+      - "-c"
+      - "shared_buffers=64MB"
+      - "-c"
+      - "effective_cache_size=128MB"
+      - "-c"
+      - "max_connections=20"
+      - "-c"
+      - "work_mem=2MB"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 256M
 
   redis:
     image: redis:7-alpine
     container_name: bb_redis
-    command: redis-server --requirepass ${REDIS_PASSWORD}
+    command: >
+      redis-server
+      --requirepass ${REDIS_PASSWORD}
+      --maxmemory 32mb
+      --maxmemory-policy allkeys-lru
     restart: unless-stopped
     volumes:
       - redis_data:/data
@@ -25,6 +43,10 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 64M
     
   migrate:
     build: 
@@ -45,7 +67,7 @@ services:
       dockerfile: Dockerfile
     container_name: bb_api
     restart: unless-stopped
-    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1 --limit-concurrency 20
     env_file:
       - .env
     healthcheck:
@@ -60,6 +82,10 @@ services:
         condition: service_healthy  
       migrate:
         condition: service_completed_successfully
+    deploy:
+      resources:
+        limits:
+          memory: 256M
         
   bot:
     build: 
@@ -77,6 +103,10 @@ services:
         condition: service_healthy
       api:
         condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 192M
 
 
 volumes:
