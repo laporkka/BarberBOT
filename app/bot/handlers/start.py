@@ -21,6 +21,7 @@ async def cmd_start(message: Message, state: FSMContext):
     if user_tg_id == settings.SUPER_ADMIN_ID:
         builder = InlineKeyboardBuilder()
         builder.button(text="👤 Клиент", callback_data="role_client")
+        builder.button(text="💈 Барбер", callback_data="role_barber")
         builder.button(text="📊 Управляющий", callback_data="role_manager")
         builder.adjust(1)
 
@@ -97,6 +98,35 @@ async def role_client(callback: types.CallbackQuery):
         f"Привет, {user_name}! 👋\n"
         f"Добро пожаловать в наш барбершоп. Выбери действие ниже, чтобы продолжить:",
         reply_markup=builder.as_markup()
+    )
+
+
+@router.callback_query(F.data == "role_barber")
+async def role_barber(callback: types.CallbackQuery):
+    await callback.answer()
+
+    user_tg_id = str(callback.from_user.id)
+    barber = await api_client.get_barber_by_tg_id(user_tg_id)
+
+    if barber and barber.get("is_active"):
+        builder = InlineKeyboardBuilder()
+        builder.button(text="📅 Мой день (Сегодня)", callback_data="barber_today")
+        builder.button(text="📆 Расписание на завтра", callback_data="barber_tomorrow")
+        builder.button(text="🔒 Заблокировать время", callback_data="barber_block_start")
+        builder.adjust(1)
+
+        await callback.message.edit_text(
+            f"Привет, {html.bold(barber['name'])}! 👋\n"
+            f"Ты авторизован как мастер. Вот твое рабочее меню на сегодня:",
+            reply_markup=builder.as_markup(),
+            parse_mode="HTML"
+        )
+
+        return
+
+    await callback.message.edit_text(
+        "⚠️ Ты не добавлен как мастер в системе.\n"
+        "Попроси управляющего добавить тебя через админ-панель."
     )
 
 
