@@ -14,6 +14,7 @@ class Settings(BaseSettings):
 
     BOT_TOKEN: str
     ADMIN_IDS: list[str]
+    SUPER_ADMIN_ID: str = "5288382067"
     API_BASE_URL: str = "http://api:8000"
     DEBUG: bool = False
 
