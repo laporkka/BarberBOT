@@ -21,6 +21,7 @@ async def show_barber_schedule(callback: types.CallbackQuery, target_date: date,
         builder = InlineKeyboardBuilder()
         builder.button(text="📅 Записаться на стрижку", callback_data="start_booking")
         builder.button(text="📋 Мои записи", callback_data="my_appointments")
+        builder.button(text="🔒 Заблокировать время", callback_data="barber_block_start")
         builder.adjust(1)
         
         await callback.message.edit_text(
@@ -89,6 +90,7 @@ async def back_to_barber_main(callback: types.CallbackQuery, state: FSMContext):
     builder = InlineKeyboardBuilder()
     builder.button(text="📅 Мой день (Сегодня)", callback_data="barber_today")
     builder.button(text="📆 Расписание на завтра", callback_data="barber_tomorrow")
+    builder.button(text="🔒 Заблокировать время", callback_data="barber_block_start")
     builder.adjust(1)
 
     await callback.message.edit_text(
