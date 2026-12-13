@@ -4,6 +4,9 @@ from app.repositories.appointment import AppointmentRepository
 from app.repositories.schedule import ScheduleRepository
 
 
+SLOT_MINUTES = 5
+
+
 class ScheduleService:
     def __init__(self, appointment_repo: AppointmentRepository, schedule_repo: ScheduleRepository):
         self.appointment_repo = appointment_repo
@@ -25,7 +28,7 @@ class ScheduleService:
         
         work_start_min = day_schedule.start_at.hour * 60 + day_schedule.start_at.minute
         work_end_min = day_schedule.end_at.hour * 60 + day_schedule.end_at.minute
-        total_slots = (work_end_min - work_start_min) // 30
+        total_slots = (work_end_min - work_start_min) // SLOT_MINUTES
 
         bit_map = 0
 
@@ -36,14 +39,14 @@ class ScheduleService:
             local_start = app.start_at.astimezone(timezone(timedelta(hours=3)))
             local_end = app.end_at.astimezone(timezone(timedelta(hours=3)))
 
-            start_idx = (local_start.hour * 60 + local_start.minute - work_start_min) // 30 
-            end_idx = (local_end.hour * 60 + local_end.minute - work_start_min + 29) // 30 
+            start_idx = (local_start.hour * 60 + local_start.minute - work_start_min) // SLOT_MINUTES
+            end_idx = (local_end.hour * 60 + local_end.minute - work_start_min + SLOT_MINUTES - 1) // SLOT_MINUTES
             
             for idx in range(max(0, start_idx), min(total_slots, end_idx)):
                 bit_map |= (1 << idx)
 
         available_slots = []
-        slots_needed = duration_min // 30 
+        slots_needed = duration_min // SLOT_MINUTES
         
         curr_time = salon_now.time()
         is_today = (curr_date == target_data)
@@ -55,7 +58,7 @@ class ScheduleService:
                 service_mask |= (1 << (slot_idx + i))
 
             if bit_map & service_mask == 0:
-                total_minutes = work_start_min + slot_idx * 30
+                total_minutes = work_start_min + slot_idx * SLOT_MINUTES
 
                 hour = total_minutes // 60
                 minute = total_minutes % 60 

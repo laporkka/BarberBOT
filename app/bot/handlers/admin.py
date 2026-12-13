@@ -243,8 +243,8 @@ async def add_service_price(message: types.Message, state: FSMContext):
 async def add_service_duration(message: types.Message, state: FSMContext):
     duration_text = message.text.strip()
     
-    if not message.text.isdigit() or int(message.text) <= 0 or int(message.text) % 30 != 0:
-        await message.answer("❌ Длительность должна быть кратна 30 минутам (например: 30, 60, 90):")
+    if not message.text.isdigit() or int(message.text) <= 0 or int(message.text) % 5 != 0:
+        await message.answer("❌ Длительность должна быть кратна 5 минутам (например: 30, 45, 60):")
         return
     
     user_data = await state.get_data()

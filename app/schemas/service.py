@@ -9,9 +9,9 @@ class ServiceCreate(BaseModel):
 
     @field_validator("duration_min")
     @classmethod
-    def check_multiple_of_30(cls, v: int) -> int:
-        if v % 30 != 0:
-            raise ValueError("Duration must be a multiple of 30 minutes")
+    def check_multiple_of_5(cls, v: int) -> int:
+        if v % 5 != 0:
+            raise ValueError("Duration must be a multiple of 5 minutes")
 
         return v
     
