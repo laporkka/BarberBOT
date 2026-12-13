@@ -1,3 +1,4 @@
+import re
 from aiogram import Router, F, types
 from aiogram.fsm.context import FSMContext
 from aiogram.utils.keyboard import InlineKeyboardBuilder
@@ -128,6 +129,22 @@ async def add_barber_name(message: types.Message, state: FSMContext):
         return
 
     await state.update_data(new_barber_name=new_name)
+    await state.set_state(AdminState.get_barber_phone)
+    await message.answer("📞 Теперь введите номер телефона мастера (например: +375291234567):")
+
+
+@router.message(AdminState.get_barber_phone, F.text)
+async def add_barber_phone(message: types.Message, state: FSMContext):
+    cleaned_phone = re.sub(r"[\s\-\(\)]", "", message.text.strip())
+
+    if not re.match(r"^\+?\d{9,15}$", cleaned_phone):
+        await message.answer("❌ Неверный формат номера. Введите в формате +375291234567:")
+        return
+
+    if not cleaned_phone.startswith("+"):
+        cleaned_phone = f"+{cleaned_phone}"
+
+    await state.update_data(new_barber_phone=cleaned_phone)
     await state.set_state(AdminState.get_barber_tg_id)
     await message.answer("🆔 Теперь введите цифровой Telegram ID мастера:")
 
@@ -141,8 +158,9 @@ async def add_barber_tg_id(message: types.Message, state: FSMContext):
 
     user_data = await state.get_data()
     name = user_data.get("new_barber_name")
+    phone = user_data.get("new_barber_phone")
 
-    result = await api_client.create_barber(name=name, tg_id=tg_id, is_active=True)
+    result = await api_client.create_barber(name=name, tg_id=tg_id, phone=phone, is_active=True)
     await state.clear()
 
     if result:
@@ -168,11 +186,12 @@ async def service_management(callback: types.CallbackQuery):
         builder.button(text=f"✂️ {s['title']} ({s['duration_min']} мин.)", callback_data="noop")
         builder.button(text=f"{status_emoji} Статус", callback_data=f"adm_tgl_srv_{s['id']}")
         builder.button(text=f"💰 {price_rub:.0f} руб.", callback_data=f"adm_prc_srv_{s['id']}")
+        builder.button(text=f"⏱️ {s['duration_min']} мин.", callback_data=f"adm_dur_srv_{s['id']}")
 
     row_sizes = []
     for _ in services:
         row_sizes.append(1) 
-        row_sizes.append(2) 
+        row_sizes.append(3) 
         
     builder.adjust(*row_sizes)
 
@@ -201,9 +220,21 @@ async def adm_edit_price_start(callback: types.CallbackQuery, state: FSMContext)
     await callback.message.answer("💰 Введите НОВУЮ стоимость услуги в рублях (целое число):")
 
 
+@router.callback_query(F.data.startswith("adm_dur_srv_"))
+async def adm_edit_duration_start(callback: types.CallbackQuery, state: FSMContext):
+    await callback.answer()
+
+    service_id = int(callback.data.split("_")[-1])
+
+    await state.update_data(edit_service_id=service_id)
+    await state.set_state(AdminState.get_service_duration)
+    await callback.message.answer("⏱️ Введите НОВУЮ длительность услуги в минутах (кратно 5, например: 30, 45, 60):")
+
+
 @router.callback_query(F.data == "add_service_start")
 async def add_service_start(callback: types.CallbackQuery, state: FSMContext):
     await callback.answer()
+    await state.clear()
     await state.set_state(AdminState.get_service_title)
     await callback.message.answer("✏️ Введите название услуги (например: Стрижка бороды):")
 
@@ -236,7 +267,7 @@ async def add_service_price(message: types.Message, state: FSMContext):
 
     await state.update_data(new_service_price_cents=price_cents)
     await state.set_state(AdminState.get_service_duration)
-    await message.answer("⏳ Введите длительность услуги в минутах (например: 30, 60):")
+    await message.answer("⏳ Введите длительность услуги в минутах (например: 30, 45, 60):")
 
 
 @router.message(AdminState.get_service_duration, F.text)
@@ -247,10 +278,19 @@ async def add_service_duration(message: types.Message, state: FSMContext):
         await message.answer("❌ Длительность должна быть кратна 5 минутам (например: 30, 45, 60):")
         return
     
+    duration_min = int(duration_text)
     user_data = await state.get_data()
+
+    edit_id = user_data.get("edit_service_id")
+
+    if edit_id:
+        await api_client.update_service_duration_by_id(service_id=edit_id, new_duration=duration_min)
+        await state.clear()
+        await send_admin_menu(message, "✅ Длительность услуги успешно обновлена в базе данных!")
+        return
+
     title = user_data.get("new_service_title")
     price_cents = user_data.get("new_service_price_cents")
-    duration_min = int(duration_text)
 
     result = await api_client.create_service(title=title, price=price_cents, duration_min=duration_min)
     

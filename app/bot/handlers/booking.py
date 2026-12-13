@@ -200,7 +200,12 @@ async def finalize_booking(message: Message, state: FSMContext, customer_phone: 
              f"📅 Дата: {selected_date}\n"
              f"⏰ Время: {selected_time}\n\n"
              "Ждем тебя в барбершопе! 🙌",
-        reply_markup=ReplyKeyboardRemove() 
+        reply_markup=ReplyKeyboardRemove()
+    )
+
+    await message.answer(
+        text="Главное меню. Выберите действие:",
+        reply_markup=client_keyboards.get_client_menu_keyboard()
     )
 
 
@@ -276,15 +281,9 @@ async def cancel_booking(callback: types.CallbackQuery, state: FSMContext):
     
     await state.clear()
     
-    builder = InlineKeyboardBuilder()
-    builder.button(text="📅 Записаться на стрижку", callback_data="start_booking")
-    builder.button(text="📋 Мои записи", callback_data="my_appointments")
-    builder.button(text="🗂️ Список услуг", callback_data="service_list")
-    builder.adjust(1)
-
     await callback.message.edit_text(
         text="Запись отменена. Вы вернулись в главное меню. Выберите действие:",
-        reply_markup=builder.as_markup()
+        reply_markup=client_keyboards.get_client_menu_keyboard()
     )
 
 
@@ -399,14 +398,32 @@ async def back_to_main_menu(callback: types.CallbackQuery, state: FSMContext):
     await callback.answer()
     await state.clear()
 
-    builder = InlineKeyboardBuilder()
-    builder.button(text="📅 Записаться на стрижку", callback_data="start_booking")
-    builder.button(text="📋 Мои записи", callback_data="my_appointments")
-    builder.button(text="🗂️ Список услуг", callback_data="service_list")
-    builder.adjust(1)
-
     user_name = callback.from_user.first_name
     await callback.message.edit_text(
         text=f"Привет, {user_name}! 👋\nВы вернулись в главное меню. Выберите действие:",
-        reply_markup=builder.as_markup()
+        reply_markup=client_keyboards.get_client_menu_keyboard()
+    )
+
+
+@router.callback_query(F.data == "barbers_contacts")
+async def view_barbers_contacts(callback: types.CallbackQuery):
+    await callback.answer()
+
+    barbers = await api_client.get_active_barbers()
+
+    if not barbers:
+        await callback.message.edit_text(
+            text="📞 Список мастеров пока пуст.",
+            reply_markup=client_keyboards.get_client_menu_keyboard()
+        )
+        return
+
+    text = "<b>📞 НАШИ МАСТЕРА:</b>\n\n"
+    for b in barbers:
+        text += f"💈 <b>{b['name']}</b>\n📱 {b['phone']}\n\n"
+
+    await callback.message.edit_text(
+        text=text,
+        reply_markup=client_keyboards.get_client_menu_keyboard(),
+        parse_mode="HTML"
     )

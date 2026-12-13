@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone, date
 
 from app.bot.utils.api_client import api_client
 from app.bot.fsm import BarberState
+from app.core.config import settings
 
 
 router = Router()
@@ -146,7 +147,7 @@ async def barber_block_date_selected(callback: types.CallbackQuery, state: FSMCo
 
     available_slots = await api_client.get_available_time(
         barber_id=barber_id,
-        duration_min=30,
+        duration_min=settings.BLOCK_DURATION_MINUTES,
         target_data=target_date_obj
     )
 
@@ -179,7 +180,7 @@ async def barber_block_date_selected(callback: types.CallbackQuery, state: FSMCo
     builder.adjust(*rows)
 
     await callback.message.edit_text(
-        text=f"📅 Дата: <b>{selected_date}</b>\nВыберите слот (30 мин), который хотите закрыть:",
+        text=f"📅 Дата: <b>{selected_date}</b>\nВыберите слот ({settings.BLOCK_DURATION_MINUTES} мин), который хотите закрыть:",
         reply_markup=builder.as_markup(),
         parse_mode="HTML"
     )
@@ -196,10 +197,10 @@ async def barber_block_time_selected(callback: types.CallbackQuery, state: FSMCo
     selected_date = user_data.get("selected_date")
 
     services = await api_client.get_all_active_services()
-    slot_service = next((s for s in services if s["duration_min"] == 30), None)
+    slot_service = next((s for s in services if s["duration_min"] == settings.BLOCK_DURATION_MINUTES), None)
 
     if not slot_service:
-        await callback.message.edit_text("❌ Ошибка: В прайс-листе нет ни одной активной услуги длительностью 30 минут, необходимой для создания слота. Обратитесь к управляющему.")
+        await callback.message.edit_text(f"❌ Ошибка: В прайс-листе нет ни одной активной услуги длительностью {settings.BLOCK_DURATION_MINUTES} минут, необходимой для создания слота. Обратитесь к управляющему.")
         await state.clear()
         return
 

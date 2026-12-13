@@ -91,6 +91,29 @@ async def update_service_price_by_id(
     return service    
 
 
+@router.patch("/{service_id}/update-duration", response_model=ServiceResponse, status_code=status.HTTP_200_OK)
+async def update_service_duration_by_id(
+    service_id: int,
+    new_duration: int = Body(..., embed=True, gt=0),
+    db: AsyncSession = Depends(get_db)
+):
+    if new_duration % 5 != 0:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Duration must be a multiple of 5 minutes"
+        )
+
+    service = await ServiceRepository(db).update_service_duration(service_id, new_duration)
+
+    if not service:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Service not found"
+        )
+
+    return service
+
+
 @router.patch("/{service_id}/toggle-active", response_model=ServiceResponse, status_code=status.HTTP_200_OK)
 async def toggle_active_service_by_id(
     service_id: int,

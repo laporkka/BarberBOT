@@ -6,6 +6,17 @@ from typing import List, Dict, Any
 class ClientKeyboards:
 
     @staticmethod
+    def get_client_menu_keyboard() -> InlineKeyboardMarkup:
+        builder = InlineKeyboardBuilder()
+        builder.button(text="📅 Записаться на стрижку", callback_data="start_booking")
+        builder.button(text="📋 Мои записи", callback_data="my_appointments")
+        builder.button(text="🗂️ Список услуг", callback_data="service_list")
+        builder.button(text="📞 Мастера", callback_data="barbers_contacts")
+        builder.adjust(1)
+        return builder.as_markup()
+
+
+    @staticmethod
     def get_barbers_keyboards(barbers: List[Dict[str, Any]]) -> InlineKeyboardMarkup:
         builder = InlineKeyboardBuilder()
 
