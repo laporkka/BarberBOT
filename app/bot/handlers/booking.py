@@ -411,10 +411,13 @@ async def view_barbers_contacts(callback: types.CallbackQuery):
 
     barbers = await api_client.get_active_barbers()
 
+    builder = InlineKeyboardBuilder()
+    builder.button(text="⬅️ В главное меню", callback_data="back_to_main_menu")
+
     if not barbers:
         await callback.message.edit_text(
             text="📞 Список мастеров пока пуст.",
-            reply_markup=client_keyboards.get_client_menu_keyboard()
+            reply_markup=builder.as_markup()
         )
         return
 
@@ -424,6 +427,6 @@ async def view_barbers_contacts(callback: types.CallbackQuery):
 
     await callback.message.edit_text(
         text=text,
-        reply_markup=client_keyboards.get_client_menu_keyboard(),
+        reply_markup=builder.as_markup(),
         parse_mode="HTML"
     )
