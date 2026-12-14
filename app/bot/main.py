@@ -21,7 +21,7 @@ async def main():
     scheduler = AsyncIOScheduler(timezone=TZ)
 
     scheduler.add_job(
-        api_client.update_appointmets_status,
+        api_client.update_appointments_status,
         trigger=IntervalTrigger(minutes=1),
         max_instances=1,
         coalesce=True,
