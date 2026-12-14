@@ -46,7 +46,7 @@ def upgrade() -> None:
     sa.Column('service_id', sa.Integer(), nullable=False),
     sa.Column('start_at', sa.DateTime(timezone=True), nullable=False),
     sa.Column('end_at', sa.DateTime(timezone=True), nullable=False),
-    sa.Column('status', sa.Enum('PENDING', 'CONFIRMED', 'CANCELLED', 'NO_SHOW', name='appointmentstatus'), nullable=False),
+    sa.Column('status', sa.Enum('PENDING', 'CONFIRMED', 'CANCELLED', 'NO_SHOW', 'COMPLETED', name='appointmentstatus'), nullable=False),
     sa.ForeignKeyConstraint(['barber_id'], ['barbers.id'], ondelete='CASCADE'),
     sa.ForeignKeyConstraint(['service_id'], ['services.id'], ondelete='CASCADE'),
     sa.PrimaryKeyConstraint('id')

@@ -11,6 +11,7 @@ class AppointmentStatus(str, Enum):
     CONFIRMED = "confirmed"
     CANCELLED = "cancelled"
     NO_SHOW = "no_show"
+    COMPLETED = "completed"
 
 
 class Appointment(Base):

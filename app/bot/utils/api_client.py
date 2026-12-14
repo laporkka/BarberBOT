@@ -203,6 +203,11 @@ class ApiClient:
         return response or []
 
 
+    async def update_appointmets_status(self) -> List[Dict[str, Any]]:
+        response = await self._send_request("POST", "/appointment/all/update-status")
+        return response
+    
+
     async def get_all_schedules(self) -> List[Dict[str, Any]]:
         response = await self._send_request("GET", "/schedule/get/all")
         return response or []
