@@ -14,6 +14,7 @@ class BookingState(StatesGroup):
 class AdminState(StatesGroup):
     get_barber_name = State()      
     get_barber_tg_id = State()     
+    get_barber_phone = State()     
     get_service_title = State()    
     get_service_price = State()    
     get_service_duration = State()

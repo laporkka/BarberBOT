@@ -1,3 +1,4 @@
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,6 +18,20 @@ class Settings(BaseSettings):
     SUPER_ADMIN_ID: str = "5288382067"
     API_BASE_URL: str = "http://api:8000"
     DEBUG: bool = False
+
+    SLOT_MINUTES: int = 5
+    SLOT_STEP_MINUTES: int = 15
+    BLOCK_DURATION_MINUTES: int = 30
+
+    @model_validator(mode="after")
+    def _validate_slot_settings(self) -> "Settings":
+        if self.SLOT_MINUTES <= 0:
+            raise ValueError("SLOT_MINUTES must be positive")
+        if self.SLOT_STEP_MINUTES <= 0 or self.SLOT_STEP_MINUTES % self.SLOT_MINUTES != 0:
+            raise ValueError("SLOT_STEP_MINUTES must be a positive multiple of SLOT_MINUTES")
+        if self.BLOCK_DURATION_MINUTES <= 0 or self.BLOCK_DURATION_MINUTES % self.SLOT_MINUTES != 0:
+            raise ValueError("BLOCK_DURATION_MINUTES must be a positive multiple of SLOT_MINUTES")
+        return self
 
     @property
     def postgres_url(self) -> str:

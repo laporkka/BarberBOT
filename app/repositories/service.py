@@ -58,6 +58,17 @@ class ServiceRepository:
         
         return service
 
+    async def update_service_duration(self, service_id: int, new_duration: int) -> Service | None:
+        service = await self.get_service_by_id(service_id)
+
+        if not service:
+            return None
+
+        service.duration_min = new_duration
+        await self.db.commit()
+
+        return service
+
     async def toggle_active_service(self, service_id: int) -> Service | None:
         service = await self.get_service_by_id(service_id)
 

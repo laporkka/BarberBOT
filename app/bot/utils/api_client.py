@@ -67,11 +67,13 @@ class ApiClient:
         self, 
         name: str, 
         tg_id: str, 
+        phone: str,
         is_active: bool
     ) -> Dict[str, Any]:
         json_data = {
             "name": name,
             "tg_id": tg_id,
+            "phone": phone,
             "is_active": is_active
         }
 
@@ -110,6 +112,13 @@ class ApiClient:
         json_data = {"new_price": new_price}
 
         response = await self._send_request("PATCH", f"/service/{service_id}/update-price", json=json_data)
+        return response
+
+
+    async def update_service_duration_by_id(self, service_id: int, new_duration: int) -> Dict[str, Any] | None:
+        json_data = {"new_duration": new_duration}
+
+        response = await self._send_request("PATCH", f"/service/{service_id}/update-duration", json=json_data)
         return response
 
 

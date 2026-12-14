@@ -6,6 +6,7 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from app.core.config import settings
 from app.bot.utils.api_client import api_client
+from app.bot.keycads.client import client_keyboards
 
 
 router = Router()
@@ -68,16 +69,10 @@ async def cmd_start(message: Message, state: FSMContext):
 
         return 
     
-    builder = InlineKeyboardBuilder()
-    builder.button(text="📅 Записаться на стрижку", callback_data="start_booking")
-    builder.button(text="📋 Мои записи", callback_data="my_appointments")
-    builder.button(text="🗂️ Список услуг", callback_data="service_list")
-    builder.adjust(1)
-
     await message.answer(
         f"Привет, {user_name}! 👋\n"
         f"Добро пожаловать в наш барбершоп. Выбери действие ниже, чтобы продолжить:",
-        reply_markup=builder.as_markup()
+        reply_markup=client_keyboards.get_client_menu_keyboard()
     )
 
 
@@ -87,16 +82,10 @@ async def role_client(callback: types.CallbackQuery):
 
     user_name = callback.from_user.first_name
     
-    builder = InlineKeyboardBuilder()
-    builder.button(text="📅 Записаться на стрижку", callback_data="start_booking")
-    builder.button(text="📋 Мои записи", callback_data="my_appointments")
-    builder.button(text="🗂️ Список услуг", callback_data="service_list")
-    builder.adjust(1)
-
     await callback.message.edit_text(
         f"Привет, {user_name}! 👋\n"
         f"Добро пожаловать в наш барбершоп. Выбери действие ниже, чтобы продолжить:",
-        reply_markup=builder.as_markup()
+        reply_markup=client_keyboards.get_client_menu_keyboard()
     )
 
 
