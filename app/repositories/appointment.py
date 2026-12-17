@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from typing import Sequence
 from datetime import datetime, timedelta, timezone, time, date
@@ -96,18 +96,21 @@ class AppointmentRepository:
         return appointments
 
 
-    async def update_appointments_status(self):
+    async def update_appointments_status(self) -> Sequence[Appointment]:
         curr_time = datetime.now(timezone(timedelta(hours=3)))
 
-        query = select(Appointment).filter(
-            Appointment.status.in_([AppointmentStatus.CONFIRMED, AppointmentStatus.PENDING]),
-            Appointment.end_at < curr_time)      
+        query = (
+            update(Appointment)
+            .filter(
+                Appointment.status.in_([AppointmentStatus.CONFIRMED, AppointmentStatus.PENDING]),
+                Appointment.end_at < curr_time,
+            )
+            .values(status=AppointmentStatus.COMPLETED)
+            .returning(Appointment)
+        )
         result = await self.db.execute(query)
         appointments = result.scalars().all()
 
-        for app in appointments:
-            app.status = AppointmentStatus.COMPLETED
-
         await self.db.commit()
-        
+
         return appointments

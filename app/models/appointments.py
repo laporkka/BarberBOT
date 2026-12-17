@@ -1,4 +1,4 @@
-from sqlalchemy import String, DateTime, ForeignKey, func,  Enum as SqlEnum
+from sqlalchemy import String, DateTime, ForeignKey, Index, Enum as SqlEnum
 from sqlalchemy.orm import Mapped, mapped_column
 from datetime import datetime
 from enum import Enum
@@ -26,3 +26,5 @@ class Appointment(Base):
     start_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     end_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     status: Mapped[AppointmentStatus] = mapped_column(SqlEnum(AppointmentStatus), default=AppointmentStatus.PENDING, nullable=False)
+
+    __table_args__ = (Index("ix_appointments_status_end_at", "status", "end_at"),)
