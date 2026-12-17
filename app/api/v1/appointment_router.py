@@ -86,3 +86,11 @@ async def get_appointmens_by_date(
 ):
     appointments = await AppointmentRepository(db).get_all_by_date(target_date)
     return appointments
+
+
+@router.post("/all/update-status", response_model=list[AppointmentResponse], status_code=status.HTTP_200_OK)
+async def update_all_appointments_status(
+    db: AsyncSession = Depends(get_db)
+):
+    appointments = await AppointmentRepository(db).update_appointments_status()
+    return appointments

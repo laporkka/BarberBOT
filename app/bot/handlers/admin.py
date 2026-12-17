@@ -43,7 +43,7 @@ async def show_cabin_occupancy(callback: types.CallbackQuery):
     text = f"<b>📊 ЗАГРУЗКА САЛОНА НА СЕГОДНЯ ({salon_now.strftime('%d.%m.%Y')}):</b>\n\n"
 
     for barber in barbers:
-        barber_apps = [a for a in appointments if a["barber_id"] == barber["id"] and a["status"] != "cancelled"]
+        barber_apps = [a for a in appointments if a["barber_id"] == barber["id"] and a["status"] not in ("cancelled", "completed")]
         text += f"👤 <b>{barber['name']}</b>:\n"
         
         if not barber_apps:

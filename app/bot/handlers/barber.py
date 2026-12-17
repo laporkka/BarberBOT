@@ -43,7 +43,7 @@ async def show_barber_schedule(callback: types.CallbackQuery, target_date: date,
     active_count = 0
     if appointments:
         for app in appointments:
-            if app["status"] == "cancelled":
+            if app["status"] in ("cancelled", "completed"):
                 continue
             
             active_count += 1

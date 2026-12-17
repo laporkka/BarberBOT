@@ -311,14 +311,15 @@ async def view_my_appointments(callback: types.CallbackQuery, state: FSMContext)
         "pending": "🟢 Запись подтверждена",
         "confirmed": "🟢 Подтверждена",
         "cancelled": "❌ Отменена",
-        "no_show": "✨ Завершена"
+        "no_show": "✨ Завершена",
+        "completed": "✅ Завершена" 
     }
 
     text = "<b>📋 ТВОИ ЗАПИСИ:</b>\n\n"
     active_bookings = []
 
     for app in appointments:
-        if app["status"] == "cancelled":
+        if app["status"] in ("cancelled", "completed"):
             continue
 
         active_bookings.append(app)
