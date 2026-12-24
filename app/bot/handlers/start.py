@@ -36,7 +36,7 @@ async def cmd_start(message: Message, state: FSMContext):
     if user_tg_id in settings.ADMIN_IDS:
         builder = InlineKeyboardBuilder()
         builder.button(text="📊 Загрузка салона", callback_data="cabin_occupancy")
-        builder.button(text="🗂️ Управление барберами", callback_data="barber_management")
+        builder.button(text="🗂️ Управление мастерами", callback_data="barber_management")
         builder.button(text="🗂️ Управление услугами", callback_data="service_management")
         builder.button(text="🕒 График работы салона", callback_data="schedule_management")
         builder.adjust(1)
@@ -71,7 +71,7 @@ async def cmd_start(message: Message, state: FSMContext):
     
     await message.answer(
         f"Привет, {user_name}! 👋\n"
-        f"Добро пожаловать в наш барбершоп. Выбери действие ниже, чтобы продолжить:",
+        f"Добро пожаловать в наш салон. Выбери действие ниже, чтобы продолжить:",
         reply_markup=client_keyboards.get_client_menu_keyboard()
     )
 
@@ -84,7 +84,7 @@ async def role_client(callback: types.CallbackQuery):
     
     await callback.message.edit_text(
         f"Привет, {user_name}! 👋\n"
-        f"Добро пожаловать в наш барбершоп. Выбери действие ниже, чтобы продолжить:",
+        f"Добро пожаловать в наш салон. Выбери действие ниже, чтобы продолжить:",
         reply_markup=client_keyboards.get_client_menu_keyboard()
     )
 
@@ -99,7 +99,7 @@ async def role_manager(callback: types.CallbackQuery):
     if user_tg_id in settings.ADMIN_IDS:
         builder = InlineKeyboardBuilder()
         builder.button(text="📊 Загрузка салона", callback_data="cabin_occupancy")
-        builder.button(text="🗂️ Управление барберами", callback_data="barber_management")
+        builder.button(text="🗂️ Управление мастерами", callback_data="barber_management")
         builder.button(text="🗂️ Управление услугами", callback_data="service_management")
         builder.button(text="🕒 График работы салона", callback_data="schedule_management")
         builder.adjust(1)
