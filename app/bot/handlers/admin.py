@@ -18,7 +18,7 @@ DAYS_MAP = ["Понедельник", "Вторник", "Среда", "Четв�
 async def send_admin_menu(message: types.Message | types.CallbackQuery, text: str):
     builder = InlineKeyboardBuilder()
     builder.button(text="📊 Загрузка салона", callback_data="cabin_occupancy")
-    builder.button(text="🗂️ Управление барберами", callback_data="barber_management")
+    builder.button(text="🗂️ Управление мастерами", callback_data="barber_management")
     builder.button(text="🗂️ Управление услугами", callback_data="service_management")
     builder.button(text="🕒 График работы салона", callback_data="schedule_management")
     builder.adjust(1)

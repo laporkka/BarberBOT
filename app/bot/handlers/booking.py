@@ -199,7 +199,7 @@ async def finalize_booking(message: Message, state: FSMContext, customer_phone: 
         text=f"🎉 {customer_name}, ты успешно записан!\n\n"
              f"📅 Дата: {selected_date}\n"
              f"⏰ Время: {selected_time}\n\n"
-             "Ждем тебя в барбершопе! 🙌",
+             "Ждём тебя в нашем салоне! 🙌",
         reply_markup=ReplyKeyboardRemove()
     )
 
@@ -301,7 +301,7 @@ async def view_my_appointments(callback: types.CallbackQuery, state: FSMContext)
         builder.button(text="⬅️ В главное меню", callback_data="back_to_main_menu")
 
         await callback.message.edit_text(
-            text="📋 У тебя пока нет активных записей в наш барбершоп.",
+            text="📋 У тебя пока нет активных записей в нашем салоне.",
             reply_markup=builder.as_markup()
         )
 
